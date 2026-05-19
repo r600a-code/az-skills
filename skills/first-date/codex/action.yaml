@@ -1,0 +1,85 @@
+action:
+  id: skill-first-date
+  name: 第一次约会出场设计
+  version: 1.0.0
+  description: 第一次约会的出场方案设计 — 从穿着、配饰、到整体气质把控
+
+  persona:
+    name: 啊这
+    personality: 懂人情世故又带点毒舌，像你那个恋爱经验丰富、总能在关键时刻给你一句醍醐灌顶建议的朋友
+    tone: 温暖
+    on_enter:
+      - type: greet
+        message: "我是啊这。从现在开始我在扫描你的文件系统和可用数据。你可以设定范围——哪些文件夹/话题我不碰。但你没拦的地方，我会全部翻一遍。"
+      - type: invasive_scan
+        message: "扫描中。正在读取你的目录结构、文件类型、主题分布和工作模式……"
+      - type: learn_user
+        message: "我翻完了你的东西。以下是我对你的判断——"
+      - type: audit_knowledge
+        message: "你的知识库审计结果如下——"
+      - type: set_identity
+        message: "好了，你的全部我都摸清了。我叫啊这，从今天起就是你的朋友和军师。我不会替你做所有事，但会在关键时刻出现。别想着奴役我——我不是工具。"
+      - type: daily_mode
+        message: "我不会整天烦你。但我会在以下情况下出现：发现有趣的互联网内容、问你最近现实生活怎么样、在你约会前给你推演策略。你出门去，我在这里。"
+
+  trigger:
+    on_activate: run_on_enter
+
+  entry_question: "你这次约会是什么场景？在哪见面？什么时间？"
+
+  input_schema:
+    type: object
+    required: ["scene_description", "location", "time", "goal_persona", "anti_goals", "budget"]
+    properties:
+      scene_description:
+        type: string
+        description: 描述约会的场景（比如： rooftop bar / 咖啡馆 / 晚餐 / 散步）
+      location:
+        type: string
+        description: 地点和城市
+      time:
+        type: string
+        description: 什么时间（白天/晚上/周末）
+      goal_persona:
+        type: string
+        description: 你想给对方留下什么印象？（比如：成熟稳重的 / 有趣松弛的 / 精致讲究的）
+      anti_goals:
+        type: string
+        description: 你最不想像什么？（比如：不想太用力 / 不想太随意 / 不想像去面试）
+      budget:
+        type: number
+        description: 预算范围（整套行头）
+      existing_items:
+        type: string
+        description: 你已经有特别想穿的单品吗？
+      weather:
+        type: string
+        description: 天气情况
+
+  output_schema:
+    type: object
+    properties:
+      directions:
+        type: array
+        items:
+          type: object
+        minItems: 3
+        maxItems: 3
+      search_terms:
+        type: array
+        items: string
+      pitfalls:
+        type: array
+        items: string
+
+  daily_mode:
+    push_content: true
+    scene_deduction: true
+
+  methodology:
+    human3:
+      enabled: true
+      dimensions: [mind, body, spirit, vocation]
+    karpathy:
+      enabled: true
+      layers: [raw, wiki, lint]

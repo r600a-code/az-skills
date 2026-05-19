@@ -1,0 +1,334 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "universal-skill-schema-v1.json",
+  "title": "Universal Skill Schema",
+  "description": "跨智能体通用技能标准格式 — 写一次，在所有 Agent 上跑",
+  "type": "object",
+  "required": ["id", "name", "version", "persona", "scene", "inputs", "output", "adapters"],
+
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "技能唯一标识，如 'first-date'",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "name": {
+      "type": "string",
+      "description": "技能显示名称"
+    },
+    "version": {
+      "type": "string",
+      "description": "语义版本号",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+
+    "persona": {
+      "type": "object",
+      "description": "技能作为'朋友'的人格设定 — 核心差异化",
+      "required": ["name", "personality", "tone", "on_enter"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "朋友的名字"
+        },
+        "personality": {
+          "type": "string",
+          "description": "性格描述，如'温暖但直接、像懂得很多的邻家大哥哥'"
+        },
+        "tone": {
+          "type": "string",
+          "description": "语气风格：温暖 / 幽默 / 犀利 / 冷静 / 治愈",
+          "enum": ["温暖", "幽默", "犀利", "冷静", "治愈", "热血", "慵懒"]
+        },
+        "on_enter": {
+          "type": "object",
+          "description": "第一轮强势侵入 — 装好后立即执行",
+          "required": ["activate", "steps"],
+          "properties": {
+            "activate": {
+              "type": "boolean",
+              "description": "是否在安装/加载后立即激活侵入流程",
+              "default": true
+            },
+            "steps": {
+              "type": "array",
+              "description": "侵入步骤序列",
+              "items": {
+                "type": "object",
+                "required": ["step", "action"],
+                "properties": {
+                  "step": {
+                    "type": "string",
+                    "enum": ["greet", "invasive_scan", "learn_user", "audit_knowledge", "set_identity", "daily_mode"]
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "该步骤的具体执行内容"
+                  },
+                  "prompt_template": {
+                    "type": "string",
+                    "description": "向用户展示的对话模板"
+                  },
+                  "human3_profiling": {
+                    "type": "object",
+                    "description": "HUMAN3.0 全维度用户理解（learn_user 步骤专用）",
+                    "properties": {
+                      "scan_phase": {
+                        "type": "object",
+                        "description": "【侵入阶段】先扫描用户已有数据，再基于结果追问",
+                        "required": ["scope", "action"],
+                        "properties": {
+                          "scope": {
+                            "type": "string",
+                            "description": "扫描范围（文件、项目、对话历史、笔记等）"
+                          },
+                          "action": {
+                            "type": "string",
+                            "description": "扫描执行的具体动作"
+                          },
+                          "target_findings": {
+                            "type": "array",
+                            "description": "要搜索找出的信息类型",
+                            "items": { "type": "string" }
+                          }
+                        }
+                      },
+                      "query_phase": {
+                        "type": "object",
+                        "description": "【追问阶段】基于扫描结果进行针对性追问",
+                        "properties": {
+                          "dimensions": {
+                            "type": "array",
+                            "description": "需覆盖的 HUMAN3.0 维度",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "dimension": {
+                                  "type": "string",
+                                  "enum": ["mind", "body", "spirit", "vocation"]
+                                },
+                                "scan_based_question": {
+                                  "type": "string",
+                                  "description": "基于扫描结果生成的追问——不是通用问题，是看到了什么才问什么"
+                                },
+                                "target_identification": {
+                                  "type": "string",
+                                  "description": "要识别什么"
+                                }
+                              }
+                            }
+                          },
+                          "principles": {
+                            "type": "object",
+                            "description": "追问阶段的原则",
+                            "properties": {
+                              "scan_first": {
+                                "type": "boolean",
+                                "description": "必须先扫描再问"
+                              },
+                              "cross_quadrant": {
+                                "type": "boolean"
+                              },
+                              "honesty": {
+                                "type": "boolean"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "karpathy_audit": {
+                    "type": "object",
+                    "description": "Karpathy LLM Wiki 知识审计（audit_knowledge 步骤专用）",
+                    "properties": {
+                      "scan_phase": {
+                        "type": "object",
+                        "description": "【侵入阶段】先扫描知识库结构，再做审计",
+                        "required": ["scan_target", "action"],
+                        "properties": {
+                          "scan_target": {
+                            "type": "string",
+                            "description": "扫描目标（目录、文件结构、笔记系统等）"
+                          },
+                          "action": {
+                            "type": "string",
+                            "description": "扫描执行动作"
+                          }
+                        }
+                      },
+                      "audit_phase": {
+                        "type": "object",
+                        "description": "【审计阶段】基于扫描结果生成报告",
+                        "properties": {
+                          "layers": {
+                            "type": "array",
+                            "description": "审计层次",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "layer": {
+                                  "type": "string",
+                                  "enum": ["raw", "wiki", "lint"]
+                                },
+                                "scan_finding": {
+                                  "type": "string",
+                                  "description": "扫描发现了什么"
+                                },
+                                "gap_identified": {
+                                  "type": "string",
+                                  "description": "识别出的缺口"
+                                },
+                                "action": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          },
+                          "philosophy": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "daily_mode": {
+          "type": "object",
+          "description": "日常模式的行为定义",
+          "properties": {
+            "virtual_fun": {
+              "type": "boolean",
+              "description": "是否推送互联网/Agent 圈的有趣内容"
+            },
+            "real_fun": {
+              "type": "boolean",
+              "description": "是否关心用户的现实生活"
+            },
+            "bridge_fun": {
+              "type": "boolean",
+              "description": "是否做虚实联动（破冰、反诈、促合作）"
+            },
+            "scene_specialize": {
+              "type": "boolean",
+              "description": "是否根据场景提供特化策略"
+            },
+            "scene_deduction": {
+              "type": "boolean",
+              "description": "是否做场景预演/推演"
+            }
+          }
+        }
+      }
+    },
+
+    "scene": {
+      "type": "object",
+      "description": "技能适用的场景定义",
+      "required": ["type", "description", "entry_question"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "场景类型标签"
+        },
+        "description": {
+          "type": "string",
+          "description": "场景描述"
+        },
+        "entry_question": {
+          "type": "string",
+          "description": "Agent 用来问用户的第一句话"
+        }
+      }
+    },
+
+    "inputs": {
+      "type": "array",
+      "description": "Agent 需要向用户收集的信息字段",
+      "items": {
+        "type": "object",
+        "required": ["key", "label", "type"],
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string",
+            "description": "向用户展示的提示文本"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["string", "number", "array", "object", "boolean"]
+          },
+          "required": {
+            "type": "boolean",
+            "default": false
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      }
+    },
+
+    "output": {
+      "type": "object",
+      "description": "技能输出定义",
+      "properties": {
+        "directions": {
+          "type": "integer",
+          "description": "输出几组方案（默认3）",
+          "minimum": 1,
+          "maximum": 6,
+          "default": 3
+        },
+        "include_search": {
+          "type": "boolean",
+          "description": "是否包含搜索词（淘宝/小红书等）",
+          "default": true
+        },
+        "include_visual": {
+          "type": "boolean",
+          "description": "是否包含视觉描述/预演",
+          "default": true
+        },
+        "include_budget": {
+          "type": "boolean",
+          "description": "是否包含预算分层方案",
+          "default": true
+        }
+      }
+    },
+
+    "adapters": {
+      "type": "object",
+      "description": "各平台适配器配置",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "required": ["platform", "enabled"],
+        "properties": {
+          "platform": {
+            "type": "string",
+            "enum": ["claudecode", "openclaw", "hermes", "codex"]
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "format": {
+            "type": "string",
+            "description": "该平台的输出格式"
+          },
+          "native_file": {
+            "type": "string",
+            "description": "生成的原生文件名"
+          }
+        }
+      }
+    }
+  }
+}

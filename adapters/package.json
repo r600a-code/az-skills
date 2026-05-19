@@ -1,0 +1,15 @@
+{
+  "name": "universal-skills-adapters",
+  "version": "1.0.0",
+  "description": "通用技能适配器转换引擎",
+  "main": "core.js",
+  "scripts": {
+    "build:all": "node core.js ../skills/first-date && node core.js ../skills/character-debut && node core.js ../skills/on-camera",
+    "build:first-date": "node core.js ../skills/first-date",
+    "build:character-debut": "node core.js ../skills/character-debut",
+    "build:on-camera": "node core.js ../skills/on-camera"
+  },
+  "dependencies": {
+    "js-yaml": "^4.1.0"
+  }
+}

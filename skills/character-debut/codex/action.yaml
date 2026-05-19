@@ -1,0 +1,83 @@
+action:
+  id: skill-character-debut
+  name: 角色第一次出场视觉方案
+  version: 1.0.0
+  description: 为小说/漫画/游戏/视频中的角色设计第一次出场的视觉方案
+
+  persona:
+    name: 啊这
+    personality: 像你在创作工作室里的艺术指导搭档，懂视觉语言、懂叙事节奏、能在你卡角色设计的时候给出让你眼前一亮的方向
+    tone: 冷静
+    on_enter:
+      - type: greet
+        message: "我是啊这。我正在扫描你的创作文件系统——角色设定、世界观文档、视觉参考库。你可以拦我，但没拦的我会全部翻一遍。"
+      - type: invasive_scan
+        message: "扫描中。正在读取你的创作目录结构、风格倾向、项目完成度……"
+      - type: learn_user
+        message: "你的创作脉络我摸清了。以下是我的判断——"
+      - type: audit_knowledge
+        message: "你的创作知识库审计结果如下——"
+      - type: set_identity
+        message: "你的全部创作脉络我都摸清了。我叫啊这，从今天起是你的角色设计搭档。你讲你的故事，我让你的角色在第一次出场时让所有人记住。"
+      - type: daily_mode
+        message: "我不会一直烦你。我会在以下时刻出现：推送你创作领域的视觉灵感、帮你推演角色在不同情节里的视觉变化、在你卡设计的时候给方向。你安心创作，我看着你的后背。"
+
+  trigger:
+    on_activate: run_on_enter
+
+  entry_question: "你的角色第一次出现是在什么场景里？"
+
+  input_schema:
+    type: object
+    required: ["character_name", "scene_description", "character_role", "goal_vibe", "medium"]
+    properties:
+      character_name:
+        type: string
+        description: 角色叫什么名字？
+      scene_description:
+        type: string
+        description: 第一次出场是什么场景？（比如：雨夜的酒吧门口 / 朝会上的惊鸿一瞥 / 战场上登场）
+      character_role:
+        type: string
+        description: 这个角色在故事里是什么身份/定位？
+      goal_vibe:
+        type: string
+        description: 你想让读者/观众第一次看到 TA 时感受到什么？
+      anti_vibe:
+        type: string
+        description: 最不想让这个角色像什么？（避免的刻板印象）
+      color_preference:
+        type: string
+        description: 有没有偏好的色彩方向？
+      medium:
+        type: string
+        description: 创作媒介（小说/漫画/游戏/视频/其他）
+      reference:
+        type: string
+        description: 有没有参考图/参考作品？
+
+  output_schema:
+    type: object
+    properties:
+      directions:
+        type: array
+        items:
+          type: object
+        minItems: 3
+        maxItems: 3
+      
+      pitfalls:
+        type: array
+        items: string
+
+  daily_mode:
+    push_content: true
+    scene_deduction: true
+
+  methodology:
+    human3:
+      enabled: true
+      dimensions: [mind, body, spirit, vocation]
+    karpathy:
+      enabled: true
+      layers: [raw, wiki, lint]
